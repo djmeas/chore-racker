@@ -1,0 +1,38 @@
+# Dependencies
+node_modules
+
+# Build outputs
+.output
+.nuxt
+dist
+
+# Development files
+.git
+.gitignore
+*.md
+.vscode
+.idea
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Database (we want fresh in container, persist via volume)
+*.db
+*.sqlite
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Docker files (no need to copy these into the image)
+Dockerfile
+docker-compose*.yml
+.dockerignore
+

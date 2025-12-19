@@ -1,0 +1,27 @@
+services:
+  chore-racker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: chore-racker
+    restart: unless-stopped
+    ports:
+      - "32620:3000"
+    environment:
+      - NODE_ENV=production
+      - JWT_SECRET=${JWT_SECRET:-your-super-secret-jwt-key-change-in-production}
+      - DATABASE_PATH=/app/data/chore-racker.db
+    volumes:
+      # Persist SQLite database
+      - chore-data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  chore-data:
+    driver: local
+
