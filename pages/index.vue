@@ -3,10 +3,10 @@ definePageMeta({
   layout: 'default',
 })
 
-const { chores, fetchChores } = useChores()
-const { entries, fetchEntries, createEntry, updateEntry, deleteEntry } = useEntries()
+const { activities, fetchActivities } = useActivities()
+const { entries, isLoading: entriesLoading, fetchEntries, createEntry, updateEntry, deleteEntry } = useEntries()
 
-const selectedChoreId = ref<number | null>(null)
+const selectedActivityId = ref<number | null>(null)
 const selectedDate = ref(new Date().toISOString().split('T')[0])
 const entryValue = ref(1)
 const isSubmitting = ref(false)
@@ -57,15 +57,15 @@ onMounted(() => {
   })
 })
 
-// Get the selected chore's unit type
-const selectedChore = computed(() => {
-  if (!selectedChoreId.value) return null
-  return chores.value.find(c => c.id === selectedChoreId.value)
+// Get the selected activity's unit type
+const selectedActivity = computed(() => {
+  if (!selectedActivityId.value) return null
+  return activities.value.find(a => a.id === selectedActivityId.value)
 })
 
 const unitLabel = computed(() => {
-  if (!selectedChore.value) return ''
-  switch (selectedChore.value.unitType) {
+  if (!selectedActivity.value) return ''
+  switch (selectedActivity.value.unitType) {
     case 'minutes': return 'Minutes'
     case 'hours': return 'Hours'
     case 'times': return 'Times'
@@ -75,20 +75,26 @@ const unitLabel = computed(() => {
 
 // Fetch data when component mounts
 onMounted(async () => {
-  await Promise.all([fetchChores(), fetchEntries(20)])
+  // Always fetch fresh data on mount
+  await Promise.all([fetchActivities(), fetchEntries(20)])
 })
 
-const handleRecordChore = async () => {
-  if (!selectedChoreId.value) return
+// Also fetch on page activation (when navigating back to this page)
+onActivated(async () => {
+  await Promise.all([fetchActivities(), fetchEntries(20)])
+})
+
+const handleRecordActivity = async () => {
+  if (!selectedActivityId.value) return
   
   isSubmitting.value = true
   try {
-    await createEntry(selectedChoreId.value, selectedDate.value, entryValue.value)
+    await createEntry(selectedActivityId.value, selectedDate.value, entryValue.value)
     // Reset selection but keep date and reset value
-    selectedChoreId.value = null
+    selectedActivityId.value = null
     entryValue.value = 1
   } catch (error) {
-    console.error('Failed to record chore:', error)
+    console.error('Failed to record activity:', error)
   } finally {
     isSubmitting.value = false
   }
@@ -164,31 +170,31 @@ const formatDate = (dateStr: string) => {
   <div class="dashboard">
     <header class="page-header">
       <h1>Dashboard</h1>
-      <p class="subtitle">Record and track your completed chores</p>
+      <p class="subtitle">Record and track your completed activities</p>
     </header>
     
     <!-- Quick Add Section -->
     <section class="quick-add">
-      <h2>Record a Chore</h2>
+      <h2>Record an Activity</h2>
       
-      <div v-if="chores.length === 0" class="no-chores">
-        <p>You haven't created any chores yet.</p>
-        <NuxtLink to="/chores" class="create-link">Create your first chore →</NuxtLink>
+      <div v-if="activities.length === 0" class="no-activities">
+        <p>You haven't created any activities yet.</p>
+        <NuxtLink to="/activities" class="create-link">Create your first activity →</NuxtLink>
       </div>
       
-      <form v-else @submit.prevent="handleRecordChore" class="add-form">
+      <form v-else @submit.prevent="handleRecordActivity" class="add-form">
         <div class="form-row">
-          <div class="form-group chore-select">
-            <label for="chore">Chore</label>
-            <select id="chore" v-model="selectedChoreId" :disabled="isSubmitting">
-              <option :value="null" disabled>Select a chore</option>
-              <option v-for="chore in chores" :key="chore.id" :value="chore.id">
-                {{ chore.name }}
+          <div class="form-group activity-select">
+            <label for="activity">Activity</label>
+            <select id="activity" v-model="selectedActivityId" :disabled="isSubmitting">
+              <option :value="null" disabled>Select an activity</option>
+              <option v-for="activity in activities" :key="activity.id" :value="activity.id">
+                {{ activity.name }}
               </option>
             </select>
           </div>
           
-          <div v-if="selectedChore" class="form-group value-input">
+          <div v-if="selectedActivity" class="form-group value-input">
             <label for="value">{{ unitLabel }}</label>
             <input
               id="value"
@@ -210,7 +216,7 @@ const formatDate = (dateStr: string) => {
             />
           </div>
           
-          <button type="submit" class="record-btn" :disabled="!selectedChoreId || isSubmitting">
+          <button type="submit" class="record-btn" :disabled="!selectedActivityId || isSubmitting">
             <span v-if="isSubmitting" class="spinner"></span>
             Record
           </button>
@@ -222,16 +228,22 @@ const formatDate = (dateStr: string) => {
     <section class="recent-entries">
       <h2>Recent Activity</h2>
       
-      <div v-if="entries.length === 0" class="empty-state">
-        <p>No chores recorded yet. Start tracking!</p>
+      <div v-if="entriesLoading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading entries...</p>
+      </div>
+      
+      <div v-else-if="entries.length === 0" class="empty-state">
+        <p>No activities recorded yet. Start tracking!</p>
       </div>
       
       <div v-else class="entries-table">
         <table>
           <thead>
             <tr>
-              <th>Chore</th>
+              <th>Activity</th>
               <th>Value</th>
+              <th>Reward Points</th>
               <th>Date</th>
               <th></th>
             </tr>
@@ -239,13 +251,16 @@ const formatDate = (dateStr: string) => {
           <tbody>
             <tr v-for="entry in entries" :key="entry.id" class="entry-row">
               <td>
-                <div class="chore-cell">
-                  <span class="chore-dot" :style="{ backgroundColor: entry.choreColor }"></span>
-                  {{ entry.choreName }}
+                <div class="activity-cell">
+                  <span class="activity-dot" :style="{ backgroundColor: entry.activityColor }"></span>
+                  {{ entry.activityName }}
                 </div>
               </td>
               <td class="value-cell">
-                {{ entry.value || 1 }} {{ entry.choreUnitType === 'minutes' ? 'min' : entry.choreUnitType === 'hours' ? 'hr' : '×' }}
+                {{ entry.value || 1 }} {{ entry.activityUnitType === 'minutes' ? 'min' : entry.activityUnitType === 'hours' ? 'hr' : 'X' }}
+              </td>
+              <td class="value-cell">
+                {{ entry.rewardPointsEarned }}
               </td>
               <td class="date-cell">{{ formatDate(entry.completedDate) }}</td>
               <td class="actions-cell">
@@ -296,11 +311,11 @@ const formatDate = (dateStr: string) => {
       <div v-if="showEditModal" class="modal-overlay" @click.self="closeEditModal">
         <div class="modal">
           <h2>Edit Entry</h2>
-          <p class="modal-subtitle">{{ editingEntry?.choreName }}</p>
+          <p class="modal-subtitle">{{ editingEntry?.activityName }}</p>
           
           <form @submit.prevent="handleEditSubmit">
             <div class="form-group">
-              <label for="edit-value">{{ getUnitLabel(editingEntry?.choreUnitType) }}</label>
+              <label for="edit-value">{{ getUnitLabel(editingEntry?.activityUnitType) }}</label>
               <input
                 id="edit-value"
                 type="number"
@@ -365,7 +380,7 @@ const formatDate = (dateStr: string) => {
   margin-bottom: 1rem;
 }
 
-.no-chores {
+.no-activities {
   text-align: center;
   padding: 2rem;
   color: var(--color-text-muted);
@@ -396,7 +411,7 @@ const formatDate = (dateStr: string) => {
   color: var(--color-text-muted);
 }
 
-.chore-select {
+.activity-select {
   flex: 2;
 }
 
@@ -486,6 +501,29 @@ const formatDate = (dateStr: string) => {
   color: var(--color-text-muted);
 }
 
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 2rem;
+  gap: 1rem;
+  color: var(--color-text-muted);
+}
+
+.loading-state .spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
 .entries-table {
   overflow-x: auto;
 }
@@ -515,14 +553,14 @@ td {
   border-bottom: none;
 }
 
-.chore-cell {
+.activity-cell {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   font-weight: 500;
 }
 
-.chore-dot {
+.activity-dot {
   width: 10px;
   height: 10px;
   border-radius: 50%;

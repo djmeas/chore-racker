@@ -12,9 +12,9 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      title: 'Chore-Racker',
+      title: 'Tariguro',
       meta: [
-        { name: 'description', content: 'Track your chores and view statistics' }
+        { name: 'description', content: 'Track your activities and view statistics' }
       ],
       link: [
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },

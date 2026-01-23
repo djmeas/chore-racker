@@ -63,7 +63,7 @@ const barChartData = computed(() => {
     labels,
     datasets: [
       {
-        label: 'Chores Completed',
+        label: 'Activities Completed',
         data,
         backgroundColor: 'rgba(0, 255, 136, 0.6)',
         borderColor: 'rgb(0, 255, 136)',
@@ -75,14 +75,14 @@ const barChartData = computed(() => {
 })
 
 const doughnutChartData = computed(() => {
-  if (!stats.value?.choreStats?.length) return null
+  if (!stats.value?.activityStats?.length) return null
   
   return {
-    labels: stats.value.choreStats.map((c: any) => c.choreName),
+    labels: stats.value.activityStats.map((a: any) => a.activityName),
     datasets: [
       {
-        data: stats.value.choreStats.map((c: any) => c.count),
-        backgroundColor: stats.value.choreStats.map((c: any) => c.choreColor),
+        data: stats.value.activityStats.map((a: any) => a.count),
+        backgroundColor: stats.value.activityStats.map((a: any) => a.activityColor),
         borderWidth: 0,
       },
     ],
@@ -161,7 +161,7 @@ const doughnutChartOptions = {
     <header class="page-header">
       <div>
         <h1>Statistics</h1>
-        <p class="subtitle">View your chore completion patterns</p>
+        <p class="subtitle">View your activity completion patterns</p>
       </div>
       <div class="period-selector">
         <button
@@ -185,15 +185,15 @@ const doughnutChartOptions = {
       <div class="summary-cards">
         <div class="summary-card">
           <span class="card-value">{{ stats.totalEntries }}</span>
-          <span class="card-label">Total Chores</span>
+          <span class="card-label">Total Activities</span>
         </div>
         <div class="summary-card">
           <span class="card-value">{{ (stats.totalEntries / stats.days).toFixed(1) }}</span>
           <span class="card-label">Daily Average</span>
         </div>
         <div class="summary-card">
-          <span class="card-value">{{ stats.choreStats?.length || 0 }}</span>
-          <span class="card-label">Chore Types</span>
+          <span class="card-value">{{ stats.activityStats?.length || 0 }}</span>
+          <span class="card-label">Activity Types</span>
         </div>
       </div>
       
@@ -210,7 +210,7 @@ const doughnutChartOptions = {
         </div>
         
         <div class="chart-card breakdown-chart">
-          <h3>Chore Breakdown</h3>
+          <h3>Activity Breakdown</h3>
           <div v-if="doughnutChartData" class="chart-container doughnut-container">
             <Doughnut :data="doughnutChartData" :options="doughnutChartOptions" />
           </div>
@@ -220,15 +220,15 @@ const doughnutChartOptions = {
         </div>
       </div>
       
-      <!-- Chore Rankings -->
-      <div v-if="stats.choreStats?.length" class="rankings-card">
-        <h3>Most Completed Chores</h3>
+      <!-- Activity Rankings -->
+      <div v-if="stats.activityStats?.length" class="rankings-card">
+        <h3>Most Completed Activities</h3>
         <div class="rankings-list">
-          <div v-for="(chore, index) in stats.choreStats" :key="chore.choreId" class="ranking-item">
+          <div v-for="(activity, index) in stats.activityStats" :key="activity.activityId" class="ranking-item">
             <span class="rank">{{ index + 1 }}</span>
-            <span class="chore-dot" :style="{ backgroundColor: chore.choreColor }"></span>
-            <span class="chore-name">{{ chore.choreName }}</span>
-            <span class="chore-count">{{ chore.count }}</span>
+            <span class="activity-dot" :style="{ backgroundColor: activity.activityColor }"></span>
+            <span class="activity-name">{{ activity.activityName }}</span>
+            <span class="activity-count">{{ activity.count }}</span>
           </div>
         </div>
       </div>
@@ -429,19 +429,19 @@ const doughnutChartOptions = {
   color: var(--color-bg);
 }
 
-.chore-dot {
+.activity-dot {
   width: 10px;
   height: 10px;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
-.chore-name {
+.activity-name {
   flex: 1;
   font-weight: 500;
 }
 
-.chore-count {
+.activity-count {
   font-family: var(--font-display);
   font-weight: 700;
   color: var(--color-text-muted);

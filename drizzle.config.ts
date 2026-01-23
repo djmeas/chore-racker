@@ -5,7 +5,7 @@ export default defineConfig({
   out: './server/database/migrations',
   dialect: 'sqlite',
   dbCredentials: {
-    url: './chore-racker.db',
+    url: process.env.DATABASE_PATH || './tariguro.db',
   },
 })
 

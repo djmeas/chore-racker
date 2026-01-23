@@ -7,8 +7,8 @@ export default defineEventHandler(async (event) => {
   const id = Number(getRouterParam(event, 'id'))
 
   // Check ownership
-  const existing = await db.query.choreEntries.findFirst({
-    where: and(eq(schema.choreEntries.id, id), eq(schema.choreEntries.userId, user.id)),
+  const existing = await db.query.activityEntries.findFirst({
+    where: and(eq(schema.activityEntries.id, id), eq(schema.activityEntries.userId, user.id)),
   })
 
   if (!existing) {
@@ -18,8 +18,8 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  db.delete(schema.choreEntries)
-    .where(and(eq(schema.choreEntries.id, id), eq(schema.choreEntries.userId, user.id)))
+  db.delete(schema.activityEntries)
+    .where(and(eq(schema.activityEntries.id, id), eq(schema.activityEntries.userId, user.id)))
     .run()
 
   return { success: true }

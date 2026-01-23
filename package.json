@@ -1,5 +1,5 @@
 {
-  "name": "chore-racker",
+  "name": "tariguro",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,9 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
+    "db:migrate": "tsx server/database/migrate-safe.ts",
+    "db:migrate:drizzle": "tsx server/database/migrate.ts",
+    "db:migrate:kit": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio"
   },
@@ -31,6 +33,7 @@
     "@types/better-sqlite3": "^7.6.12",
     "@types/jsonwebtoken": "^9.0.7",
     "drizzle-kit": "^0.30.4",
+    "tsx": "^4.7.0",
     "typescript": "^5.7.2"
   }
 }

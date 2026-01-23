@@ -11,42 +11,42 @@ export default defineEventHandler(async (event) => {
   startDate.setDate(startDate.getDate() - days)
   const startDateStr = startDate.toISOString().split('T')[0]
 
-  // Get entries grouped by chore for the time period
-  const choreStats = db.select({
-    choreId: schema.choreEntries.choreId,
-    choreName: schema.chores.name,
-    choreColor: schema.chores.color,
+  // Get entries grouped by activity for the time period
+  const activityStats = db.select({
+    activityId: schema.activityEntries.activityId,
+    activityName: schema.activities.name,
+    activityColor: schema.activities.color,
     count: sql<number>`count(*)`.as('count'),
   })
-    .from(schema.choreEntries)
-    .innerJoin(schema.chores, eq(schema.choreEntries.choreId, schema.chores.id))
+    .from(schema.activityEntries)
+    .innerJoin(schema.activities, eq(schema.activityEntries.activityId, schema.activities.id))
     .where(and(
-      eq(schema.choreEntries.userId, user.id),
-      gte(schema.choreEntries.completedDate, startDateStr)
+      eq(schema.activityEntries.userId, user.id),
+      gte(schema.activityEntries.completedDate, startDateStr)
     ))
-    .groupBy(schema.choreEntries.choreId)
+    .groupBy(schema.activityEntries.activityId)
     .orderBy(sql`count(*) DESC`)
     .all()
 
   // Get entries grouped by date for the time period
   const dailyStats = db.select({
-    date: schema.choreEntries.completedDate,
+    date: schema.activityEntries.completedDate,
     count: sql<number>`count(*)`.as('count'),
   })
-    .from(schema.choreEntries)
+    .from(schema.activityEntries)
     .where(and(
-      eq(schema.choreEntries.userId, user.id),
-      gte(schema.choreEntries.completedDate, startDateStr)
+      eq(schema.activityEntries.userId, user.id),
+      gte(schema.activityEntries.completedDate, startDateStr)
     ))
-    .groupBy(schema.choreEntries.completedDate)
-    .orderBy(schema.choreEntries.completedDate)
+    .groupBy(schema.activityEntries.completedDate)
+    .orderBy(schema.activityEntries.completedDate)
     .all()
 
   // Total entries
-  const totalEntries = choreStats.reduce((sum, stat) => sum + stat.count, 0)
+  const totalEntries = activityStats.reduce((sum, stat) => sum + stat.count, 0)
 
   return {
-    choreStats,
+    activityStats,
     dailyStats,
     totalEntries,
     days,

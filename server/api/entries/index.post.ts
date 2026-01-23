@@ -1,44 +1,49 @@
 import { db, schema } from '../../database'
 import { requireAuth } from '../../utils/auth'
+import { calculateRewardPoints } from '../../utils/rewards'
 import { eq, and } from 'drizzle-orm'
 
 export default defineEventHandler(async (event) => {
   const user = await requireAuth(event)
   const body = await readBody(event)
 
-  if (!body.choreId || !body.completedDate) {
+  if (!body.activityId || !body.completedDate) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Chore and date are required',
+      statusMessage: 'Activity and date are required',
     })
   }
 
-  // Verify chore belongs to user
-  const chore = await db.query.chores.findFirst({
-    where: and(eq(schema.chores.id, body.choreId), eq(schema.chores.userId, user.id)),
+  // Verify activity belongs to user
+  const activity = await db.query.activities.findFirst({
+    where: and(eq(schema.activities.id, body.activityId), eq(schema.activities.userId, user.id)),
   })
 
-  if (!chore) {
+  if (!activity) {
     throw createError({
       statusCode: 404,
-      statusMessage: 'Chore not found',
+      statusMessage: 'Activity not found',
     })
   }
 
-  const result = db.insert(schema.choreEntries).values({
+  const entryValue = body.value || 1
+  const rewardPointsEarned = calculateRewardPoints(activity, entryValue)
+
+  const result = db.insert(schema.activityEntries).values({
     userId: user.id,
-    choreId: body.choreId,
+    activityId: body.activityId,
     completedDate: body.completedDate,
-    value: body.value || 1,
+    value: entryValue,
+    rewardPointsEarned: rewardPointsEarned,
     createdAt: new Date().toISOString(),
   }).returning().get()
 
   return {
     entry: {
       ...result,
-      choreName: chore.name,
-      choreColor: chore.color,
-      choreUnitType: chore.unitType,
+      activityName: activity.name,
+      activityColor: activity.color,
+      activityUnitType: activity.unitType,
     },
   }
 })

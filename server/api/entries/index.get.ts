@@ -8,19 +8,20 @@ export default defineEventHandler(async (event) => {
   const limit = Number(query.limit) || 50
 
   const entries = db.select({
-    id: schema.choreEntries.id,
-    choreId: schema.choreEntries.choreId,
-    completedDate: schema.choreEntries.completedDate,
-    value: schema.choreEntries.value,
-    createdAt: schema.choreEntries.createdAt,
-    choreName: schema.chores.name,
-    choreColor: schema.chores.color,
-    choreUnitType: schema.chores.unitType,
+    id: schema.activityEntries.id,
+    activityId: schema.activityEntries.activityId,
+    completedDate: schema.activityEntries.completedDate,
+    value: schema.activityEntries.value,
+    rewardPointsEarned: schema.activityEntries.rewardPointsEarned,
+    createdAt: schema.activityEntries.createdAt,
+    activityName: schema.activities.name,
+    activityColor: schema.activities.color,
+    activityUnitType: schema.activities.unitType,
   })
-    .from(schema.choreEntries)
-    .innerJoin(schema.chores, eq(schema.choreEntries.choreId, schema.chores.id))
-    .where(eq(schema.choreEntries.userId, user.id))
-    .orderBy(desc(schema.choreEntries.completedDate), desc(schema.choreEntries.createdAt))
+    .from(schema.activityEntries)
+    .innerJoin(schema.activities, eq(schema.activityEntries.activityId, schema.activities.id))
+    .where(eq(schema.activityEntries.userId, user.id))
+    .orderBy(desc(schema.activityEntries.completedDate), desc(schema.activityEntries.createdAt))
     .limit(limit)
     .all()
 

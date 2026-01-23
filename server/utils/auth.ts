@@ -4,7 +4,7 @@ import type { H3Event } from 'h3'
 import { db, schema } from '../database'
 import { eq } from 'drizzle-orm'
 
-const COOKIE_NAME = 'chore-racker-token'
+const COOKIE_NAME = 'tariguro-token'
 
 export async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, 12)

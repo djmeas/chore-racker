@@ -53,9 +53,9 @@ const toggleMode = () => {
       <div class="login-header">
         <div class="logo">
           <span class="logo-icon">✓</span>
-          <span class="logo-text">Chore-Racker</span>
+          <span class="logo-text">Tariguro</span>
         </div>
-        <p class="tagline">Track your chores, own your routine</p>
+        <p class="tagline">Track your activities, own your routine</p>
       </div>
       
       <form @submit.prevent="handleSubmit" class="login-form">

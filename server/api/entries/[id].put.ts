@@ -1,5 +1,6 @@
 import { db, schema } from '../../database'
 import { requireAuth } from '../../utils/auth'
+import { calculateRewardPoints } from '../../utils/rewards'
 import { eq, and } from 'drizzle-orm'
 
 export default defineEventHandler(async (event) => {
@@ -8,8 +9,8 @@ export default defineEventHandler(async (event) => {
   const body = await readBody(event)
 
   // Check ownership
-  const existing = await db.query.choreEntries.findFirst({
-    where: and(eq(schema.choreEntries.id, id), eq(schema.choreEntries.userId, user.id)),
+  const existing = await db.query.activityEntries.findFirst({
+    where: and(eq(schema.activityEntries.id, id), eq(schema.activityEntries.userId, user.id)),
   })
 
   if (!existing) {
@@ -19,26 +20,37 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  // Get the chore details for the response
-  const chore = await db.query.chores.findFirst({
-    where: eq(schema.chores.id, existing.choreId),
+  // Get the activity details for the response and reward calculation
+  const activity = await db.query.activities.findFirst({
+    where: eq(schema.activities.id, existing.activityId),
   })
 
-  const result = db.update(schema.choreEntries)
+  if (!activity) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Activity not found',
+    })
+  }
+
+  const newValue = body.value !== undefined ? body.value : existing.value
+  const rewardPointsEarned = calculateRewardPoints(activity, newValue)
+
+  const result = db.update(schema.activityEntries)
     .set({
       completedDate: body.completedDate || existing.completedDate,
-      value: body.value !== undefined ? body.value : existing.value,
+      value: newValue,
+      rewardPointsEarned: rewardPointsEarned,
     })
-    .where(and(eq(schema.choreEntries.id, id), eq(schema.choreEntries.userId, user.id)))
+    .where(and(eq(schema.activityEntries.id, id), eq(schema.activityEntries.userId, user.id)))
     .returning()
     .get()
 
   return {
     entry: {
       ...result,
-      choreName: chore?.name,
-      choreColor: chore?.color,
-      choreUnitType: chore?.unitType,
+      activityName: activity.name,
+      activityColor: activity.color,
+      activityUnitType: activity.unitType,
     },
   }
 })

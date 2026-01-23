@@ -34,7 +34,7 @@ onMounted(() => {
               <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
           </div>
-          <span class="logo-text">Chore-Racker</span>
+          <span class="logo-text">Tariguro</span>
         </NuxtLink>
         
         <!-- Navigation -->
@@ -48,7 +48,7 @@ onMounted(() => {
             </svg>
             <span>Dashboard</span>
           </NuxtLink>
-          <NuxtLink to="/chores" class="nav-link">
+          <NuxtLink to="/activities" class="nav-link">
             <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="8" y1="6" x2="21" y2="6"></line>
               <line x1="8" y1="12" x2="21" y2="12"></line>
@@ -57,7 +57,7 @@ onMounted(() => {
               <line x1="3" y1="12" x2="3.01" y2="12"></line>
               <line x1="3" y1="18" x2="3.01" y2="18"></line>
             </svg>
-            <span>Chores</span>
+            <span>Activities</span>
           </NuxtLink>
           <NuxtLink to="/stats" class="nav-link">
             <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -66,6 +66,12 @@ onMounted(() => {
               <line x1="6" y1="20" x2="6" y2="14"></line>
             </svg>
             <span>Statistics</span>
+          </NuxtLink>
+          <NuxtLink to="/rewards" class="nav-link">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            <span>Rewards</span>
           </NuxtLink>
         </nav>
         
@@ -112,7 +118,7 @@ onMounted(() => {
     </main>
     
     <footer class="app-footer">
-      <p>Chore-Racker &copy; {{ new Date().getFullYear() }}</p>
+      <p>Tariguro &copy; {{ new Date().getFullYear() }}</p>
     </footer>
   </div>
 </template>
